@@ -4,7 +4,6 @@ import {
   useLoaderData,
   useSearchParams,
 } from "react-router-dom";
-import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 
@@ -21,9 +20,26 @@ export function Root() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories, subCategories, brands, products } = useLoaderData();
-  const categoryId = searchParams.get("category") ?? "";
-  const subCategoryId = searchParams.get("subcategory") ?? "";
-  const brandId = searchParams.get("brand") ?? "";
+  const requestedCategoryId = searchParams.get("category") ?? "";
+  const categoryId = categories.some(
+    (category) => category.id === requestedCategoryId,
+  )
+  ? requestedCategoryId
+  : "";
+  const requestedSubCategoryId = searchParams.get("subcategory") ?? "";
+  const subCategoryId =
+  subCategories.find(
+    (subCategory) =>
+      subCategory.id === requestedSubCategoryId &&
+      subCategory.categoryId === categoryId,
+  )?.id ?? "";  
+  
+  const requestedBrandId = searchParams.get("brand") ?? "";
+  const brandId =
+    brands.find(
+      (brand) =>
+        brand.id === requestedBrandId && brand.subCategoryId === subCategoryId,
+    )?.id ?? "";
 
   const availableSubCategories = subCategories.filter(
     (subCategory) => subCategory.categoryId === categoryId,
