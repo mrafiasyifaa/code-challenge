@@ -87,6 +87,16 @@ export function Root() {
     setSearchParams(newSearchParams);
   }
 
+  function resetFilters(){
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    ["category", "subcategory", "brand"].forEach((param) => {
+      newSearchParams.delete(param);
+    });
+
+    setSearchParams(newSearchParams);
+  }
+
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="mb-8 text-3xl font-bold tracking-tight text-slate-900">
@@ -148,6 +158,14 @@ export function Root() {
           </select>
         </label>
       </section>
+      <button
+        type="button"
+        onClick={resetFilters}
+        disabled={!categoryId && !subCategoryId && !brandId}
+        className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm outline-none transition hover:bg-slate-50 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
+
+        X
+      </button>
       <nav aria-label="breadcrumb" className="product-breadcrumb my-6">
         <ol className="flex min-h-6 flex-wrap items-center gap-2 text-sm text-slate-500">
           {breadcrumbItems.length > 0 ? (
