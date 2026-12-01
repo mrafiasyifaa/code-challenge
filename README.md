@@ -1,16 +1,52 @@
-# React + Vite
+# Product Browser
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React product browser with dependent category, subcategory, and brand filters. Matching products appear in a responsive grid, and the breadcrumb reflects the current selection.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Cascading category, subcategory, and brand selectors.
+- Filter selections stored in URL query parameters, so they can be bookmarked, shared, and restored after a refresh.
+- Reset button clears the product filters.
+- Product cards update dynamically as filters change.
+- Product data loaded with the Fetch API through a React Router loader.
+- Tailwind CSS styling.
 
-## React Compiler
+## Screenshots
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Initial view
 
-## Expanding the ESLint configuration
+![Product browser with no filters selected](./src/assets/media/init.png)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Selecting a subcategory
+
+![Subcategory options shown for the selected category](./src/assets/media/combobox.png)
+
+### Breadcrumb
+
+![Breadcrumb showing the selected category, subcategory, and brand](./src/assets/media/breadcrumbs.png)
+
+### URL-persisted selection
+
+![Selected filters reflected in the URL and product grid](./src/assets/media/statepersists.png)
+
+## Run locally
+
+Requirements: Node.js and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+```
+
+## Data
+
+Product data is in [`data.json`](./data.json) and is requested from `/data.json` by the route loader.
