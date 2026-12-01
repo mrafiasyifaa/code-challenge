@@ -5,6 +5,7 @@ import {
 } from "react-router-dom";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
+import "./index.css";
 
 async function loadRootData() {
   const response = await fetch("/data.json");
@@ -14,12 +15,11 @@ async function loadRootData() {
   return response.json();
 }
 
-function Root() {
+export function Root() {
   const { categories, subCategories, brands, products } = useLoaderData();
   const [categoryId, setCategoryId] = useState("");
   const [subCategoryId, setSubCategoryId] = useState("");
   const [brandId, setBrandId] = useState("");
-  const [productId, setProductId] = useState("");
 
   const availableSubCategories = subCategories.filter(
     (subCategory) => subCategory.categoryId === categoryId,
@@ -27,24 +27,51 @@ function Root() {
   const availableBrands = brands.filter(
     (brand) => brand.subCategoryId === subCategoryId,
   );
-  const availableProducts = products.filter(
-    (product) => product.brandId === brandId,
+  const selectedCategory = categories.find(
+    (category) => category.id === categoryId,
   );
-  const selectedProduct = products.find((product) => product.id === productId);
+  const selectedSubCategory = subCategories.find(
+    (subCategory) => subCategory.id === subCategoryId,
+  );
+  const selectedBrand = brands.find((brand) => brand.id === brandId);
+  const breadcrumbItems = [
+    selectedCategory,
+    selectedSubCategory,
+    selectedBrand,
+  ].filter(Boolean);
+  const visibleProducts = products.filter((product) => {
+    const brand = brands.find((item) => item.id === product.brandId);
+    const subCategory = subCategories.find(
+      (item) => item.id === brand?.subCategoryId,
+    );
+
+    return (
+      brand &&
+      subCategory &&
+      (!categoryId || subCategory.categoryId === categoryId) &&
+      (!subCategoryId || brand.subCategoryId === subCategoryId) &&
+      (!brandId || brand.id === brandId)
+    );
+  });
 
   return (
-    <main>
-      <h1>Browse products</h1>
-      <div>
-        <label>
+    <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <h1 className="mb-8 text-3xl font-bold tracking-tight text-slate-900">
+        Browse products
+      </h1>
+      <section
+        aria-label="product filters"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+      >
+        <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
           Category
           <select
+            name="category" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
             value={categoryId}
             onChange={(event) => {
               setCategoryId(event.target.value);
               setSubCategoryId("");
               setBrandId("");
-              setProductId("");
             }}
           >
             <option value="">Select a category</option>
@@ -55,16 +82,15 @@ function Root() {
             ))}
           </select>
         </label>
-        {" > "}
-        <label>
+        <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
           Subcategory
           <select
+            name="subcategory" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
             value={subCategoryId}
             disabled={!categoryId}
             onChange={(event) => {
               setSubCategoryId(event.target.value);
               setBrandId("");
-              setProductId("");
             }}
           >
             <option value="">Select a subcategory</option>
@@ -75,16 +101,13 @@ function Root() {
             ))}
           </select>
         </label>
-        {" > "}
-        <label>
+        <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
           Brand
           <select
+            name="brand" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
             value={brandId}
             disabled={!subCategoryId}
-            onChange={(event) => {
-              setBrandId(event.target.value);
-              setProductId("");
-            }}
+            onChange={(event) => setBrandId(event.target.value)}
           >
             <option value="">Select a brand</option>
             {availableBrands.map((brand) => (
@@ -94,28 +117,53 @@ function Root() {
             ))}
           </select>
         </label>
-        {" > "}
-        <label>
-          Product
-          <select
-            value={productId}
-            disabled={!brandId}
-            onChange={(event) => setProductId(event.target.value)}
+      </section>
+      <nav aria-label="breadcrumb" className="product-breadcrumb my-6">
+        <ol className="flex min-h-6 flex-wrap items-center gap-2 text-sm text-slate-500">
+          {breadcrumbItems.length > 0 ? (
+            breadcrumbItems.map((item, index) => (
+              <li key={item.id} className="flex items-center gap-2">
+                {index > 0 && <span aria-hidden="true">/</span>}
+                <span
+                  aria-current={
+                    index === breadcrumbItems.length - 1 ? "page" : undefined
+                  }
+                  className={
+                    index === breadcrumbItems.length - 1
+                      ? "font-medium text-slate-900"
+                      : undefined
+                  }
+                >
+                  {item.name}
+                </span>
+              </li>
+            ))
+          ) : (
+            <li>All products</li>
+          )}
+        </ol>
+      </nav>
+      <section aria-label="products">
+        {visibleProducts.length > 0 ? (
+          <ul
+            aria-live="polite"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            <option value="">Select a product</option>
-            {availableProducts.map((product) => (
-              <option key={product.id} value={product.id}>
+            {visibleProducts.map((product) => (
+              <li
+                key={product.id}
+                className="flex aspect-square items-center justify-center rounded-2xl border border-slate-200 bg-white p-6 text-center text-lg font-semibold text-slate-800 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
                 {product.name}
-              </option>
+              </li>
             ))}
-          </select>
-        </label>
-      </div>
-      {selectedProduct && (
-        <p>
-          {selectedProduct.name} - {selectedProduct.price.toLocaleString()}
-        </p>
-      )}
+          </ul>
+        ) : (
+          <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+            No products found.
+          </p>
+        )}
+      </section>
     </main>
   );
 }
