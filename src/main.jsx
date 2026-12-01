@@ -9,6 +9,7 @@ import "./index.css";
 
 
 async function loadRootData() {
+  await new Promise((resolve) => setTimeout(resolve, 500));
   const response = await fetch("/data.json");
   if (!response.ok) {
     throw new Error(`Failed to load product data: ${response.status}`);
