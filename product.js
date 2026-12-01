@@ -2,14 +2,16 @@ import {
   createBrowserRouter,
   RouterProvider,
   useLoaderData,
-} from "react-router";
+} from "react-router-dom";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import data from "./data.json";
-
-function loadRootData() {
-  return data;
+async function loadRootData() {
+  const response = await fetch("/data.json");
+  if (!response.ok) {
+    throw new Error(`Failed to load product data: ${response.status}`);
+  }
+  return response.json();
 }
 
 function Root() {
