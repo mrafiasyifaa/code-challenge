@@ -2,10 +2,12 @@ import {
   createBrowserRouter,
   RouterProvider,
   useLoaderData,
+  useSearchParams,
 } from "react-router-dom";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+
 
 async function loadRootData() {
   const response = await fetch("/data.json");
@@ -16,10 +18,12 @@ async function loadRootData() {
 }
 
 export function Root() {
+
+  const [searchParams, setSearchParams] = useSearchParams();
   const { categories, subCategories, brands, products } = useLoaderData();
-  const [categoryId, setCategoryId] = useState("");
-  const [subCategoryId, setSubCategoryId] = useState("");
-  const [brandId, setBrandId] = useState("");
+  const categoryId = searchParams.get("category") ?? "";
+  const subCategoryId = searchParams.get("subcategory") ?? "";
+  const brandId = searchParams.get("brand") ?? "";
 
   const availableSubCategories = subCategories.filter(
     (subCategory) => subCategory.categoryId === categoryId,
@@ -54,6 +58,19 @@ export function Root() {
     );
   });
 
+  function updateSelection(key, value, toReset = []){
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (value) {
+      newSearchParams.set(key, value);
+    }else{
+      newSearchParams.delete(key);
+    }
+
+    toReset.forEach((param) => newSearchParams.delete(param));
+    setSearchParams(newSearchParams);
+  }
+
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="mb-8 text-3xl font-bold tracking-tight text-slate-900">
@@ -69,9 +86,7 @@ export function Root() {
             name="category" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
             value={categoryId}
             onChange={(event) => {
-              setCategoryId(event.target.value);
-              setSubCategoryId("");
-              setBrandId("");
+              updateSelection("category", event.target.value, ["subcategory", "brand"]);
             }}
           >
             <option value="">Select a category</option>
@@ -89,8 +104,7 @@ export function Root() {
             value={subCategoryId}
             disabled={!categoryId}
             onChange={(event) => {
-              setSubCategoryId(event.target.value);
-              setBrandId("");
+              updateSelection("subcategory", event.target.value, ["brand"]);
             }}
           >
             <option value="">Select a subcategory</option>
@@ -107,7 +121,7 @@ export function Root() {
             name="brand" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
             value={brandId}
             disabled={!subCategoryId}
-            onChange={(event) => setBrandId(event.target.value)}
+            onChange={(event) => updateSelection("brand", event.target.value)}
           >
             <option value="">Select a brand</option>
             {availableBrands.map((brand) => (
